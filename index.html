@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perencanaan Jaringan FTTH — Achmad Maulana</title>
+<style>
+  :root{
+    --ink:#0b1f2e;
+    --paper:#f4f1e9;
+    --line:#0b1f2e;
+    --fiber:#ff6a3d;
+    --signal:#1b6f6f;
+    --muted:#5b6b73;
+    --card:#ffffff;
+    --grid:#d8d2c2;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Courier New', monospace;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  header{
+    border-bottom:3px solid var(--ink);
+    padding:22px 28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
+    background:var(--paper);
+  }
+  .brand-title{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:0.5px;
+    margin:0;
+  }
+  .brand-sub{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  .meta{
+    text-align:right;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .meta b{color:var(--ink);}
+  .signal-dot{
+    display:inline-block;width:8px;height:8px;border-radius:50%;
+    background:var(--fiber); margin-right:6px;
+    box-shadow:0 0 0 3px rgba(255,106,61,0.18);
+  }
+
+  nav{
+    display:flex;
+    gap:0;
+    border-bottom:3px solid var(--ink);
+    overflow-x:auto;
+  }
+  nav button{
+    flex:1;
+    min-width:130px;
+    padding:14px 10px;
+    background:var(--paper);
+    border:none;
+    border-right:1px solid var(--ink);
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    cursor:pointer;
+    color:var(--muted);
+  }
+  nav button:last-child{border-right:none;}
+  nav button.active{
+    background:var(--ink);
+    color:var(--paper);
+  }
+  nav button .count{
+    display:inline-block;
+    margin-left:6px;
+    font-size:10px;
+    opacity:0.8;
+  }
+
+  main{padding:26px 28px 60px;max-width:1180px;margin:0 auto;}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .layout{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start;}
+  @media (max-width:880px){.layout{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--card);
+    border:2px solid var(--ink);
+    box-shadow:6px 6px 0 rgba(11,31,46,0.08);
+    padding:20px;
+  }
+  .card h2{
+    margin:0 0 14px;
+    font-family:Georgia, serif;
+    font-size:18px;
+    border-bottom:2px dashed var(--ink);
+    padding-bottom:10px;
+  }
+  .eyebrow{
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--fiber);
+    font-weight:700;
+    margin-bottom:4px;
+  }
+
+  label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:12px 0 5px;}
+  label:first-of-type{margin-top:0;}
+  input, select{
+    width:100%;
+    padding:9px 10px;
+    border:1.5px solid var(--ink);
+    background:#fffdf8;
+    font-family:inherit;
+    font-size:14px;
+    color:var(--ink);
+  }
+  input:focus, select:focus{outline:2px solid var(--fiber); outline-offset:1px;}
+  .coord-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .btn{
+    margin-top:16px;
+    width:100%;
+    padding:12px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    font-family:inherit;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .btn:hover{background:var(--fiber);}
+  .hint{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--muted);
+    border-bottom:2px solid var(--ink);
+    padding:8px 6px;
+  }
+  tbody td{
+    padding:10px 6px;
+    border-bottom:1px solid var(--grid);
+    vertical-align:top;
+  }
+  tbody tr:hover{background:#fbf8ef;}
+  .mono{font-family:'Courier New', monospace;}
+  .biaya-cell{white-space:nowrap;font-weight:700;}
+  .del{
+    background:none;border:1.5px solid var(--ink);
+    width:26px;height:26px;cursor:pointer;font-size:13px;color:var(--ink);
+  }
+  .del:hover{background:#c0392b;color:#fff;border-color:#c0392b;}
+  .empty{padding:30px 6px;text-align:center;color:var(--muted);font-size:12px;}
+
+  .summary-bar{
+    margin-top:26px;
+    border:2px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    padding:20px 24px;
+    display:grid;
+    grid-template-columns:repeat(5, 1fr) auto;
+    gap:18px;
+    align-items:center;
+  }
+  @media (max-width:980px){.summary-bar{grid-template-columns:repeat(2,1fr);}}
+  .sum-item .sum-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;opacity:0.7;}
+  .sum-item .sum-val{font-family:Georgia, serif;font-size:18px;margin-top:2px;}
+  .total-block{
+    border-left:2px dashed rgba(244,241,233,0.4);
+    padding-left:18px;
+  }
+  .total-block .sum-label{color:var(--fiber);}
+  .total-block .sum-val{font-size:24px;font-weight:700;}
+
+  .print-btn{
+    position:fixed;
+    right:28px;
+    bottom:28px;
+    background:var(--fiber);
+    color:#fff;
+    border:none;
+    padding:14px 22px;
+    font-family:inherit;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-size:13px;
+    cursor:pointer;
+    box-shadow:4px 4px 0 rgba(11,31,46,0.5);
+  }
+  .print-btn:hover{background:#e8551f;}
+
+  footer{
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    padding:20px;
+    border-top:1px solid var(--grid);
+  }
+
+  /* PRINT STYLES */
+  @media print{
+    body{background:#fff;}
+    nav, .print-btn, .card.add-form, .del, footer{display:none !important;}
+    header{border-bottom:2px solid #000;}
+    main{padding:0;max-width:100%;}
+    .layout{grid-template-columns:1fr;display:block;}
+    .panel{display:block !important;page-break-after:always;}
+    .panel:last-child{page-break-after:auto;}
+    .card{box-shadow:none;border:1px solid #000;margin-bottom:14px;}
+    .summary-bar{background:#fff;color:#000;border:2px solid #000;}
+    .total-block{border-left:2px dashed #000;}
+    table{font-size:11px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <p class="brand-title"><span class="signal-dot"></span>Perencanaan Jaringan FTTH</p>
+    <p class="brand-sub">Fiber To The Home — Survey &amp; Estimasi Biaya</p>
+  </div>
+  <div class="meta">
+    Disusun oleh: <b>Achmad Maulana</b><br>
+    Tanggal: <b id="todayDate"></b><br>
+    Dokumen: <b>FTTH-PLAN-001</b>
+  </div>
+</header>
+
+<nav id="tabNav">
+  <button data-tab="tiang" class="active">Tiang <span class="count" id="count-tiang">(0)</span></button>
+  <button data-tab="kabel">Kabel <span class="count" id="count-kabel">(0)</span></button>
+  <button data-tab="odp">ODP <span class="count" id="count-odp">(0)</span></button>
+  <button data-tab="odc">ODC <span class="count" id="count-odc">(0)</span></button>
+  <button data-tab="rumah">Rumah <span class="count" id="count-rumah">(0)</span></button>
+  <button data-tab="ringkasan">Ringkasan</button>
+</nav>
+
+<main>
+
+  <!-- TIANG -->
+  <section class="panel active" id="panel-tiang">
+    <div class="layout">
+      <div class="card add-form">
+        <h2>+ Titik Tiang</h2>
+        <p class="eyebrow">Data Tiang</p>
+        <label>Nama / ID Tiang</label>
+        <input id="tiang-nama" placeholder="Contoh: TG-01">
+        <label>Koordinat</label>
+        <div class="coord-row">
+          <input id="tiang-lat" placeholder="Latitude" inputmode="decimal">
+          <input id="tiang-lng" placeholder="Longitude" inputmode="decimal">
+        </div>
+        <label>Jenis Tiang</label>
+        <select id="tiang-jenis">
+          <option>Tiang Baru (7m)</option>
+          <option>Tiang Baru (9m)</option>
+          <option>Tiang Existing (Numpang)</option>
+        </select>
+        <label>Biaya (Rp)</label>
+        <input id="tiang-biaya" type="number" placeholder="Contoh: 850000" min="0">
+        <button class="btn" onclick="addTiang()">Tambah Tiang</button>
+        <p class="hint">Masukkan koordinat hasil survey lapangan (format desimal, contoh: -0.8833, 131.2667).</p>
+      </div>
+      <div class="card">
+        <h2>Daftar Titik Tiang</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Koordinat</th><th>Jenis</th><th>Biaya</th><th></th></tr></thead>
+          <tbody id="tbody-tiang"></tbody>
+        </table>
+        <div class="empty" id="empty-tiang">Belum ada data tiang.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KABEL -->
+  <section class="panel" id="panel-kabel">
+    <div class="layout">
+      <div class="card add-form">
+        <h2>+ Titik Kabel</h2>
+        <p class="eyebrow">Data Kabel Fiber Optik</p>
+        <label>Nama / ID Segmen Kabel</label>
+        <input id="kabel-nama" placeholder="Contoh: KBL-TG01-TG02">
+        <label>Koordinat Awal</label>
+        <div class="coord-row">
+          <input id="kabel-lat1" placeholder="Latitude awal">
+          <input id="kabel-lng1" placeholder="Longitude awal">
+        </div>
+        <label>Koordinat Akhir</label>
+        <div class="coord-row">
+          <input id="kabel-lat2" placeholder="Latitude akhir">
+          <input id="kabel-lng2" placeholder="Longitude akhir">
+        </div>
+        <label>Panjang Kabel (meter)</label>
+        <input id="kabel-meter" type="number" placeholder="Contoh: 120" min="0">
+        <label>Jenis Kabel</label>
+        <select id="kabel-jenis">
+          <option value="12000">Kabel 12 Core — Rp 12.000/m</option>
+          <option value="15000">Kabel 24 Core — Rp 15.000/m</option>
+          <option value="20000">Kabel 48 Core — Rp 20.000/m</option>
+          <option value="0">Custom (isi manual)</option>
+        </select>
+        <label>Harga per Meter (Rp) — otomatis / bisa diubah</label>
+        <input id="kabel-harga" type="number" placeholder="Contoh: 12000" min="0">
+        <button class="btn" onclick="addKabel()">Tambah Kabel</button>
+        <p class="hint">Biaya dihitung otomatis: panjang (m) × harga per meter.</p>
+      </div>
+      <div class="card">
+        <h2>Daftar Segmen Kabel</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Dari → Ke</th><th>Panjang</th><th>Biaya</th><th></th></tr></thead>
+          <tbody id="tbody-kabel"></tbody>
+        </table>
+        <div class="empty" id="empty-kabel">Belum ada data kabel.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ODP -->
+  <section class="panel" id="panel-odp">
+    <div class="layout">
+      <div class="card add-form">
+        <h2>+ Titik ODP</h2>
+        <p class="eyebrow">Optical Distribution Point</p>
+        <label>Nama / ID ODP</label>
+        <input id="odp-nama" placeholder="Contoh: ODP-PB-01">
+        <label>Koordinat</label>
+        <div class="coord-row">
+          <input id="odp-lat" placeholder="Latitude">
+          <input id="odp-lng" placeholder="Longitude">
+        </div>
+        <label>Kapasitas Port</label>
+        <select id="odp-kapasitas">
+          <option>8 Port</option>
+          <option>16 Port</option>
+          <option>24 Port</option>
+        </select>
+        <label>Biaya (Rp)</label>
+        <input id="odp-biaya" type="number" placeholder="Contoh: 1200000" min="0">
+        <button class="btn" onclick="addOdp()">Tambah ODP</button>
+      </div>
+      <div class="card">
+        <h2>Daftar Titik ODP</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Koordinat</th><th>Kapasitas</th><th>Biaya</th><th></th></tr></thead>
+          <tbody id="tbody-odp"></tbody>
+        </table>
+        <div class="empty" id="empty-odp">Belum ada data ODP.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ODC -->
+  <section class="panel" id="panel-odc">
+    <div class="layout">
+      <div class="card add-form">
+        <h2>+ Titik ODC</h2>
+        <p class="eyebrow">Optical Distribution Cabinet</p>
+        <label>Nama / ID ODC</label>
+        <input id="odc-nama" placeholder="Contoh: ODC-PB-01">
+        <label>Koordinat</label>
+        <div class="coord-row">
+          <input id="odc-lat" placeholder="Latitude">
+          <input id="odc-lng" placeholder="Longitude">
+        </div>
+        <label>Kapasitas</label>
+        <select id="odc-kapasitas">
+          <option>144 Core</option>
+          <option>288 Core</option>
+          <option>432 Core</option>
+        </select>
+        <label>Biaya (Rp)</label>
+        <input id="odc-biaya" type="number" placeholder="Contoh: 15000000" min="0">
+        <button class="btn" onclick="addOdc()">Tambah ODC</button>
+      </div>
+      <div class="card">
+        <h2>Daftar Titik ODC</h2>
+        <table>
+          <thead><tr><th>ID</th><th>Koordinat</th><th>Kapasitas</th><th>Biaya</th><th></th></tr></thead>
+          <tbody id="tbody-odc"></tbody>
+        </table>
+        <div class="empty" id="empty-odc">Belum ada data ODC.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUMAH -->
+  <section class="panel" id="panel-rumah">
+    <div class="layout">
+      <div class="card add-form">
+        <h2>+ Titik Rumah Pelanggan</h2>
+        <p class="eyebrow">Calon Pelanggan</p>
+        <label>Nama Pelanggan</label>
+        <input id="rumah-nama" placeholder="Contoh: Bpk. Sutarjo">
+        <label>Koordinat Rumah</label>
+        <div class="coord-row">
+          <input id="rumah-lat" placeholder="Latitude">
+          <input id="rumah-lng" placeholder="Longitude">
+        </div>
+        <label>ODP Terdekat</label>
+        <input id="rumah-odp" placeholder="Contoh: ODP-PB-01">
+        <label>Biaya Instalasi (Rp)</label>
+        <input id="rumah-biaya" type="number" placeholder="Contoh: 350000" min="0">
+        <button class="btn" onclick="addRumah()">Tambah Rumah</button>
+      </div>
+      <div class="card">
+        <h2>Daftar Rumah Pelanggan</h2>
+        <table>
+          <thead><tr><th>Nama</th><th>Koordinat</th><th>ODP</th><th>Biaya</th><th></th></tr></thead>
+          <tbody id="tbody-rumah"></tbody>
+        </table>
+        <div class="empty" id="empty-rumah">Belum ada data rumah pelanggan.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKASAN -->
+  <section class="panel" id="panel-ringkasan">
+    <div class="card">
+      <h2>Ringkasan Perencanaan FTTH</h2>
+      <p class="hint" style="margin-bottom:14px;">Disusun oleh <b>Achmad Maulana</b> — rekap seluruh titik infrastruktur dan estimasi biaya total proyek.</p>
+      <table>
+        <thead><tr><th>Komponen</th><th>Jumlah Titik</th><th>Subtotal Biaya</th></tr></thead>
+        <tbody>
+          <tr><td>Tiang</td><td id="rk-tiang-jumlah">0</td><td class="biaya-cell" id="rk-tiang-biaya">Rp 0</td></tr>
+          <tr><td>Kabel (total <span id="rk-kabel-meter">0</span> m)</td><td id="rk-kabel-jumlah">0</td><td class="biaya-cell" id="rk-kabel-biaya">Rp 0</td></tr>
+          <tr><td>ODP</td><td id="rk-odp-jumlah">0</td><td class="biaya-cell" id="rk-odp-biaya">Rp 0</td></tr>
+          <tr><td>ODC</td><td id="rk-odc-jumlah">0</td><td class="biaya-cell" id="rk-odc-biaya">Rp 0</td></tr>
+          <tr><td>Rumah Pelanggan</td><td id="rk-rumah-jumlah">0</td><td class="biaya-cell" id="rk-rumah-biaya">Rp 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="summary-bar">
+    <div class="sum-item"><div class="sum-label">Tiang</div><div class="sum-val" id="bar-tiang">0</div></div>
+    <div class="sum-item"><div class="sum-label">Kabel (m)</div><div class="sum-val" id="bar-kabel">0</div></div>
+    <div class="sum-item"><div class="sum-label">ODP</div><div class="sum-val" id="bar-odp">0</div></div>
+    <div class="sum-item"><div class="sum-label">ODC</div><div class="sum-val" id="bar-odc">0</div></div>
+    <div class="sum-item"><div class="sum-label">Rumah</div><div class="sum-val" id="bar-rumah">0</div></div>
+    <div class="sum-item total-block"><div class="sum-label">Estimasi Total Biaya</div><div class="sum-val" id="bar-total">Rp 0</div></div>
+  </div>
+
+</main>
+
+<button class="print-btn" onclick="window.print()">🖨 Cetak Laporan</button>
+
+<footer>Dokumen Perencanaan FTTH · Disusun oleh Achmad Maulana · Dibuat otomatis sebagai alat bantu survey</footer>
+
+<script>
+let data = { tiang:[], kabel:[], odp:[], odc:[], rumah:[] };
+let idCounter = 1;
+
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('id-ID', {day:'2-digit', month:'long', year:'numeric'});
+
+// Tab navigation
+document.querySelectorAll('#tabNav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#tabNav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Auto-fill harga per meter based on jenis kabel
+document.getElementById('kabel-jenis').addEventListener('change', (e)=>{
+  const val = e.target.value;
+  if(val !== "0") document.getElementById('kabel-harga').value = val;
+});
+document.getElementById('kabel-jenis').dispatchEvent(new Event('change'));
+
+function fmtRupiah(n){
+  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+}
+function fmtCoord(lat,lng){
+  if(lat==='' || lng==='' || lat==null || lng==null) return '—';
+  return lat + ', ' + lng;
+}
+
+function addTiang(){
+  const nama = document.getElementById('tiang-nama').value.trim();
+  const lat = document.getElementById('tiang-lat').value.trim();
+  const lng = document.getElementById('tiang-lng').value.trim();
+  const jenis = document.getElementById('tiang-jenis').value;
+  const biaya = parseFloat(document.getElementById('tiang-biaya').value) || 0;
+  if(!nama || !lat || !lng){ alert('Isi nama dan koordinat tiang terlebih dahulu.'); return; }
+  data.tiang.push({id:idCounter++, nama, lat, lng, jenis, biaya});
+  clearInputs(['tiang-nama','tiang-lat','tiang-lng','tiang-biaya']);
+  render();
+}
+function addKabel(){
+  const nama = document.getElementById('kabel-nama').value.trim();
+  const lat1 = document.getElementById('kabel-lat1').value.trim();
+  const lng1 = document.getElementById('kabel-lng1').value.trim();
+  const lat2 = document.getElementById('kabel-lat2').value.trim();
+  const lng2 = document.getElementById('kabel-lng2').value.trim();
+  const meter = parseFloat(document.getElementById('kabel-meter').value) || 0;
+  const harga = parseFloat(document.getElementById('kabel-harga').value) || 0;
+  if(!nama || !lat1 || !lng1 || !lat2 || !lng2 || meter<=0){ alert('Lengkapi nama, koordinat awal/akhir, dan panjang kabel.'); return; }
+  data.kabel.push({id:idCounter++, nama, lat1, lng1, lat2, lng2, meter, harga, biaya: meter*harga});
+  clearInputs(['kabel-nama','kabel-lat1','kabel-lng1','kabel-lat2','kabel-lng2','kabel-meter']);
+  render();
+}
+function addOdp(){
+  const nama = document.getElementById('odp-nama').value.trim();
+  const lat = document.getElementById('odp-lat').value.trim();
+  const lng = document.getElementById('odp-lng').value.trim();
+  const kapasitas = document.getElementById('odp-kapasitas').value;
+  const biaya = parseFloat(document.getElementById('odp-biaya').value) || 0;
+  if(!nama || !lat || !lng){ alert('Isi nama dan koordinat ODP.'); return; }
+  data.odp.push({id:idCounter++, nama, lat, lng, kapasitas, biaya});
+  clearInputs(['odp-nama','odp-lat','odp-lng','odp-biaya']);
+  render();
+}
+function addOdc(){
+  const nama = document.getElementById('odc-nama').value.trim();
+  const lat = document.getElementById('odc-lat').value.trim();
+  const lng = document.getElementById('odc-lng').value.trim();
+  const kapasitas = document.getElementById('odc-kapasitas').value;
+  const biaya = parseFloat(document.getElementById('odc-biaya').value) || 0;
+  if(!nama || !lat || !lng){ alert('Isi nama dan koordinat ODC.'); return; }
+  data.odc.push({id:idCounter++, nama, lat, lng, kapasitas, biaya});
+  clearInputs(['odc-nama','odc-lat','odc-lng','odc-biaya']);
+  render();
+}
+function addRumah(){
+  const nama = document.getElementById('rumah-nama').value.trim();
+  const lat = document.getElementById('rumah-lat').value.trim();
+  const lng = document.getElementById('rumah-lng').value.trim();
+  const odp = document.getElementById('rumah-odp').value.trim();
+  const biaya = parseFloat(document.getElementById('rumah-biaya').value) || 0;
+  if(!nama || !lat || !lng){ alert('Isi nama dan koordinat rumah pelanggan.'); return; }
+  data.rumah.push({id:idCounter++, nama, lat, lng, odp, biaya});
+  clearInputs(['rumah-nama','rumah-lat','rumah-lng','rumah-odp','rumah-biaya']);
+  render();
+}
+
+function clearInputs(ids){ ids.forEach(id=>document.getElementById(id).value=''); }
+
+function removeItem(kategori, id){
+  data[kategori] = data[kategori].filter(item=>item.id !== id);
+  render();
+}
+
+function render(){
+  // TIANG
+  const tbT = document.getElementById('tbody-tiang');
+  tbT.innerHTML = data.tiang.map(t=>`
+    <tr><td>${t.nama}</td><td class="mono">${fmtCoord(t.lat,t.lng)}</td><td>${t.jenis}</td>
+    <td class="biaya-cell">${fmtRupiah(t.biaya)}</td>
+    <td><button class="del" onclick="removeItem('tiang',${t.id})">×</button></td></tr>`).join('');
+  document.getElementById('empty-tiang').style.display = data.tiang.length? 'none':'block';
+
+  // KABEL
+  const tbK = document.getElementById('tbody-kabel');
+  tbK.innerHTML = data.kabel.map(k=>`
+    <tr><td>${k.nama}</td><td class="mono">${fmtCoord(k.lat1,k.lng1)} → ${fmtCoord(k.lat2,k.lng2)}</td>
+    <td>${k.meter} m</td><td class="biaya-cell">${fmtRupiah(k.biaya)}</td>
+    <td><button class="del" onclick="removeItem('kabel',${k.id})">×</button></td></tr>`).join('');
+  document.getElementById('empty-kabel').style.display = data.kabel.length? 'none':'block';
+
+  // ODP
+  const tbO = document.getElementById('tbody-odp');
+  tbO.innerHTML = data.odp.map(o=>`
+    <tr><td>${o.nama}</td><td class="mono">${fmtCoord(o.lat,o.lng)}</td><td>${o.kapasitas}</td>
+    <td class="biaya-cell">${fmtRupiah(o.biaya)}</td>
+    <td><button class="del" onclick="removeItem('odp',${o.id})">×</button></td></tr>`).join('');
+  document.getElementById('empty-odp').style.display = data.odp.length? 'none':'block';
+
+  // ODC
+  const tbC = document.getElementById('tbody-odc');
+  tbC.innerHTML = data.odc.map(o=>`
+    <tr><td>${o.nama}</td><td class="mono">${fmtCoord(o.lat,o.lng)}</td><td>${o.kapasitas}</td>
+    <td class="biaya-cell">${fmtRupiah(o.biaya)}</td>
+    <td><button class="del" onclick="removeItem('odc',${o.id})">×</button></td></tr>`).join('');
+  document.getElementById('empty-odc').style.display = data.odc.length? 'none':'block';
+
+  // RUMAH
+  const tbR = document.getElementById('tbody-rumah');
+  tbR.innerHTML = data.rumah.map(r=>`
+    <tr><td>${r.nama}</td><td class="mono">${fmtCoord(r.lat,r.lng)}</td><td>${r.odp||'—'}</td>
+    <td class="biaya-cell">${fmtRupiah(r.biaya)}</td>
+    <td><button class="del" onclick="removeItem('rumah',${r.id})">×</button></td></tr>`).join('');
+  document.getElementById('empty-rumah').style.display = data.rumah.length? 'none':'block';
+
+  // counts in nav
+  document.getElementById('count-tiang').textContent = `(${data.tiang.length})`;
+  document.getElementById('count-kabel').textContent = `(${data.kabel.length})`;
+  document.getElementById('count-odp').textContent = `(${data.odp.length})`;
+  document.getElementById('count-odc').textContent = `(${data.odc.length})`;
+  document.getElementById('count-rumah').textContent = `(${data.rumah.length})`;
+
+  // totals
+  const sum = arr => arr.reduce((a,b)=>a+b.biaya,0);
+  const tiangBiaya = sum(data.tiang);
+  const kabelBiaya = sum(data.kabel);
+  const odpBiaya = sum(data.odp);
+  const odcBiaya = sum(data.odc);
+  const rumahBiaya = sum(data.rumah);
+  const totalMeter = data.kabel.reduce((a,b)=>a+b.meter,0);
+  const total = tiangBiaya+kabelBiaya+odpBiaya+odcBiaya+rumahBiaya;
+
+  document.getElementById('bar-tiang').textContent = data.tiang.length;
+  document.getElementById('bar-kabel').textContent = totalMeter;
+  document.getElementById('bar-odp').textContent = data.odp.length;
+  document.getElementById('bar-odc').textContent = data.odc.length;
+  document.getElementById('bar-rumah').textContent = data.rumah.length;
+  document.getElementById('bar-total').textContent = fmtRupiah(total);
+
+  document.getElementById('rk-tiang-jumlah').textContent = data.tiang.length;
+  document.getElementById('rk-tiang-biaya').textContent = fmtRupiah(tiangBiaya);
+  document.getElementById('rk-kabel-jumlah').textContent = data.kabel.length;
+  document.getElementById('rk-kabel-meter').textContent = totalMeter;
+  document.getElementById('rk-kabel-biaya').textContent = fmtRupiah(kabelBiaya);
+  document.getElementById('rk-odp-jumlah').textContent = data.odp.length;
+  document.getElementById('rk-odp-biaya').textContent = fmtRupiah(odpBiaya);
+  document.getElementById('rk-odc-jumlah').textContent = data.odc.length;
+  document.getElementById('rk-odc-biaya').textContent = fmtRupiah(odcBiaya);
+  document.getElementById('rk-rumah-jumlah').textContent = data.rumah.length;
+  document.getElementById('rk-rumah-biaya').textContent = fmtRupiah(rumahBiaya);
+}
+
+render();
+</script>
+</body>
+</html>
